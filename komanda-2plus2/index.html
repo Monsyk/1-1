@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Команда 2+2 — Умное формирование проектных команд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+</head>
+<body>
+  <!-- Декоративный фон -->
+  <div class="bg-bubbles" aria-hidden="true">
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+  </div>
+
+  <!-- Корневой контейнер приложения -->
+  <div id="app">
+    <!-- ==================== ЭКРАН 0: ВЫБОР РОЛИ ==================== -->
+    <section id="screen-landing" class="screen">
+      <div class="landing-wrap">
+        <div class="brand-pill">
+          <span class="brand-badge">2+2</span>
+          <span>Команда 2+2</span>
+        </div>
+        <h1 class="landing-title">Кто вы?</h1>
+        <p class="landing-sub">
+          Сервис справедливого формирования учебных проектных команд с балансом ролей и комфортной атмосферой
+        </p>
+
+        <div class="role-choice-grid">
+          <button id="btn-enter-student" class="role-choice-card" type="button">
+            <div class="role-choice-icon">🎒</div>
+            <h2>Я ученик</h2>
+            <p>Подключиться к проекту по коду или QR, выбрать роли в команде и настроить секретный круг</p>
+            <span class="role-choice-cta">Войти как ученик →</span>
+          </button>
+
+          <button id="btn-enter-teacher" class="role-choice-card" type="button">
+            <div class="role-choice-icon">👨‍🏫</div>
+            <h2>Я учитель</h2>
+            <p>Создать класс, вывести QR-код на доску, собрать сбалансированные команды и следить за ролями</p>
+            <span class="role-choice-cta">Войти как учитель →</span>
+          </button>
+        </div>
+
+        <div id="sync-status-landing" class="sync-pill"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ЭКРАН 1: КАБИНЕТ УЧЕНИКА ==================== -->
+    <section id="screen-student" class="screen hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-mini">
+            <span class="brand-badge">2+2</span>
+            <span class="brand-text">Команда 2+2</span>
+          </div>
+          <span class="role-tag">Ученик</span>
+          <span id="sync-status-student" class="sync-dot" title="Статус синхронизации"></span>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-student-switch-role" class="btn btn-ghost btn-sm" type="button">Сменить роль</button>
+          <button id="btn-open-profile" class="profile-emblem" type="button" title="Личный кабинет и характеристика">
+            <span id="profile-emblem-avatar" class="profile-emblem-inner"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- Подраздел: Мои проекты -->
+        <div id="student-view-home">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Мои проекты</h1>
+              <p id="student-greeting" class="page-sub">Подключитесь к проекту учителя по коду или QR-коду</p>
+            </div>
+            <button id="btn-open-join-modal" class="btn btn-primary" type="button">
+              + Подключиться к проекту
+            </button>
+          </div>
+
+          <div id="student-projects-list" class="cards-grid"></div>
+        </div>
+
+        <!-- Подраздел: Комната ожидания -->
+        <div id="student-view-waiting" class="hidden">
+          <div class="subnav">
+            <button id="btn-waiting-back" class="btn btn-ghost btn-sm" type="button">← Мои проекты</button>
+            <span id="waiting-class-code-pill" class="code-pill">Код: —</span>
+          </div>
+
+          <div class="card waiting-hero">
+            <div class="waiting-spinner-wrap">
+              <div class="spinner-ring"></div>
+            </div>
+            <h2 id="waiting-title">Ожидаем сборку команд…</h2>
+            <p id="waiting-subtitle" class="muted">
+              Учитель скоро нажмёт «Собрать команды». Пока подключаются одноклассники, можно настроить «Секретного друга».
+            </p>
+            <div class="waiting-actions">
+              <button id="btn-waiting-secret" class="btn btn-secondary" type="button">
+                🔒 Настроить «Секретного друга»
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Подключившиеся одноклассники</h3>
+              <span id="waiting-count-badge" class="badge badge-blue">0 чел.</span>
+            </div>
+            <div id="waiting-students-grid" class="avatar-chips-grid"></div>
+          </div>
+        </div>
+
+        <!-- Подраздел: Игровое лобби ролей и состав команды -->
+        <div id="student-view-lobby" class="hidden">
+          <div class="subnav">
+            <button id="btn-lobby-back" class="btn btn-ghost btn-sm" type="button">← Мои проекты</button>
+            <div class="subnav-right">
+              <span id="lobby-timer-pill" class="badge badge-amber">⏱ 02:00</span>
+              <span id="lobby-format-pill" class="badge badge-blue">Формат</span>
+            </div>
+          </div>
+
+          <div class="card lobby-team-card">
+            <div class="card-head">
+              <div>
+                <h2 id="lobby-project-name">Проект</h2>
+                <p id="lobby-team-title" class="muted">Команда №1</p>
+              </div>
+              <span id="lobby-status-badge" class="badge badge-green">Команда собрана</span>
+            </div>
+            <div id="lobby-members-list" class="team-members-row"></div>
+            <div id="lobby-risk-map" class="risk-map hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Игровое лобби ролей</h3>
+                <p class="muted">Нажмите на роль, за которую готовы отвечать. Подходящие по стилю подсвечены.</p>
+              </div>
+            </div>
+            <div id="lobby-roles-grid" class="roles-grid"></div>
+            <div id="lobby-dispute-box" class="dispute-box hidden"></div>
+            <div class="lobby-footer">
+              <button id="btn-confirm-role" class="btn btn-primary btn-lg" type="button" disabled>
+                Подтвердить роль
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== ЭКРАН 2: КАБИНЕТ УЧИТЕЛЯ ==================== -->
+    <section id="screen-teacher" class="screen hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-mini">
+            <span class="brand-badge">2+2</span>
+            <span class="brand-text">Команда 2+2</span>
+          </div>
+          <span class="role-tag role-tag-teacher">Учитель</span>
+          <span id="sync-status-teacher" class="sync-dot" title="Статус синхронизации"></span>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-open-stresstest" class="btn btn-secondary btn-sm" type="button">🧪 Стресс-тест</button>
+          <button id="btn-teacher-switch-role" class="btn btn-ghost btn-sm" type="button">Сменить роль</button>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- Подраздел: Мои классы -->
+        <div id="teacher-view-classes">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Мои классы и проекты</h1>
+              <p class="page-sub">Создайте класс, выведите QR-код на доску и соберите сбалансированные команды</p>
+            </div>
+            <button id="btn-open-create-class" class="btn btn-primary" type="button">
+              + Создать класс
+            </button>
+          </div>
+
+          <div id="teacher-classes-list" class="cards-grid"></div>
+        </div>
+
+        <!-- Подраздел: Управление выбранным классом -->
+        <div id="teacher-view-room" class="hidden">
+          <div class="subnav">
+            <button id="btn-teacher-back" class="btn btn-ghost btn-sm" type="button">← Мои классы</button>
+            <div class="subnav-right">
+              <span id="room-status-pill" class="badge badge-blue">Сбор участников</span>
+              <button id="btn-close-project" class="btn btn-outline-success btn-sm" type="button">
+                ✅ Закрыть проект
+              </button>
+            </div>
+          </div>
+
+          <!-- Карточка подключения: Код + Реальный QR + Режим доски -->
+          <div class="card room-header-card">
+            <div class="room-info-col">
+              <div class="room-meta-line">
+                <span id="room-subject-badge" class="badge badge-blue">Предмет</span>
+                <span id="room-format-badge" class="badge badge-sky">Формат</span>
+              </div>
+              <h2 id="room-title">Класс</h2>
+              <p id="room-teacher-meta" class="muted">Преподаватель</p>
+
+              <div class="code-box">
+                <div>
+                  <div class="code-label">Код подключения для учеников</div>
+                  <div id="room-code-display" class="code-value">------</div>
+                </div>
+                <div class="code-actions">
+                  <button id="btn-copy-code" class="btn btn-secondary btn-sm" type="button">📋 Скопировать код</button>
+                  <button id="btn-copy-link" class="btn btn-ghost btn-sm" type="button">🔗 Ссылка</button>
+                </div>
+              </div>
+
+              <div class="site-url-row">
+                <label for="input-public-url" class="mini-label">Адрес сайта для QR-кода (заполняется автоматически на GitHub Pages):</label>
+                <input id="input-public-url" type="url" class="input input-sm" placeholder="https://username.github.io/komanda-2plus2/" />
+              </div>
+            </div>
+
+            <div class="room-qr-col">
+              <div id="room-qr-canvas" class="qr-box" aria-label="QR-код для входа учеников"></div>
+              <div id="room-qr-caption" class="qr-caption">Отсканируйте камерой телефона</div>
+              <button id="btn-open-board" class="btn btn-primary btn-block" type="button">
+                🖥️ Режим доски
+              </button>
+            </div>
+          </div>
+
+          <!-- Секция: Сетка подключившихся учеников -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Подключившиеся ученики</h3>
+                <p id="room-presence-hint" class="muted">
+                  Нажмите на карточку ученика, чтобы временно отметить его отсутствующим перед сборкой команд.
+                </p>
+              </div>
+              <div class="room-counts">
+                <span id="room-active-count" class="badge badge-green">В игре: 0</span>
+                <span id="room-teams-preview" class="badge badge-sky">Команд: 0</span>
+              </div>
+            </div>
+
+            <div id="teacher-students-grid" class="teacher-students-grid"></div>
+
+            <div id="teacher-climate-note" class="climate-note hidden"></div>
+
+            <div class="assemble-bar">
+              <div class="assemble-options">
+                <label class="inline-label">
+                  Размер команды:
+                  <select id="select-team-size" class="select select-sm">
+                    <option value="4" selected>4 человека (стандарт 2+2)</option>
+                    <option value="3">3 человека</option>
+                    <option value="5">5 человек</option>
+                  </select>
+                </label>
+              </div>
+              <button id="btn-assemble-teams" class="btn btn-primary btn-lg" type="button">
+                ✨ Собрать команды
+              </button>
+            </div>
+          </div>
+
+          <!-- Секция: Готовые команды (чистый вид для учителя) -->
+          <div id="teacher-teams-section" class="card hidden">
+            <div class="card-head">
+              <div>
+                <h3>Готовые команды и распределение ролей</h3>
+                <p class="muted">Роли обновляются автоматически по мере выбора учеников в игровом лобби</p>
+              </div>
+              <button id="btn-reassemble-teams" class="btn btn-secondary btn-sm" type="button">
+                🔄 Пересобрать команды
+              </button>
+            </div>
+            <div id="teacher-teams-grid" class="teams-grid"></div>
+          </div>
+
+          <!-- Секция: Итоги пульс-опроса (видна после закрытия проекта) -->
+          <div id="teacher-pulse-section" class="card hidden">
+            <div class="card-head">
+              <div>
+                <h3>📊 Итоги пульс-опроса учеников</h3>
+                <p class="muted">Анонимная оценка комфорта и честности ролей после завершения проекта</p>
+              </div>
+              <span id="teacher-pulse-count" class="badge badge-green">Ответов: 0</span>
+            </div>
+            <div id="teacher-pulse-stats" class="pulse-stats-grid"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ==================== ПОЛНОЭКРАННЫЙ РЕЖИМ ДОСКИ ==================== -->
+  <div id="board-overlay" class="board-overlay hidden" role="dialog" aria-modal="true">
+    <div class="board-topbar">
+      <div class="board-brand">
+        <span class="brand-badge">2+2</span>
+        <span id="board-title">Класс</span>
+      </div>
+      <div class="board-tabs">
+        <button id="btn-board-tab-qr" class="board-tab active" type="button">📱 QR-код входа</button>
+        <button id="btn-board-tab-teams" class="board-tab" type="button">👥 Готовые команды</button>
+      </div>
+      <button id="btn-close-board" class="btn btn-danger-soft" type="button">✕ Закрыть</button>
+    </div>
+
+    <div id="board-view-qr" class="board-content board-qr-layout">
+      <div class="board-qr-card">
+        <div id="board-qr-box" class="board-qr-box"></div>
+        <div class="board-code-label">Код подключения</div>
+        <div id="board-code-huge" class="board-code-huge">------</div>
+        <div id="board-url-hint" class="board-url-hint"></div>
+      </div>
+      <div class="board-live-card">
+        <div class="board-live-head">
+          <h2>Подключились к классу</h2>
+          <span id="board-live-count" class="board-count-pill">0</span>
+        </div>
+        <div id="board-live-list" class="board-live-list"></div>
+      </div>
+    </div>
+
+    <div id="board-view-teams" class="board-content hidden">
+      <div id="board-teams-grid" class="board-teams-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: ПРОФИЛЬ УЧЕНИКА (3 ВКЛАДКИ) ==================== -->
+  <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3>Личный кабинет ученика</h3>
+        <button class="modal-close" data-close="modal-profile" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <!-- Порядок вкладок: 1. Имя и аватар, 2. Характеристика, 3. Секретный друг -->
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-profile-tab="identity" type="button">✏️ Имя и аватар</button>
+        <button class="tab-btn" data-profile-tab="style" type="button">✨ Характеристика</button>
+        <button class="tab-btn" data-profile-tab="secret" type="button">🔒 Секретный друг</button>
+      </div>
+
+      <!-- Вкладка 1: Имя и аватар (без вопросов теста + красная кнопка сброса внизу) -->
+      <div id="profile-tab-identity" class="tab-panel">
+        <div class="profile-preview-row">
+          <div id="identity-avatar-preview" class="avatar-xl"></div>
+          <div>
+            <div id="identity-name-preview" class="preview-name">Новичок</div>
+            <div class="muted">Так вас увидят одноклассники и учитель в классе</div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-first-name">Имя</label>
+            <input id="input-first-name" type="text" class="input" placeholder="Например, Аня" maxlength="24" />
+          </div>
+          <div class="form-group">
+            <label for="input-last-name">Фамилия или инициал</label>
+            <input id="input-last-name" type="text" class="input" placeholder="Например, К. или Соколова" maxlength="28" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Выберите аватарку</label>
+          <div id="avatar-picker-grid" class="avatar-picker-grid"></div>
+        </div>
+
+        <div class="modal-footer-split">
+          <button id="btn-reset-student-data" class="btn btn-danger" type="button">
+            🗑️ Сбросить данные
+          </button>
+          <button id="btn-save-identity" class="btn btn-primary" type="button">
+            Сохранить профиль
+          </button>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Характеристика (и кнопка теста) -->
+      <div id="profile-tab-style" class="tab-panel hidden">
+        <div id="style-result-container"></div>
+      </div>
+
+      <!-- Вкладка 3: Секретный друг (до 4 якорей и до 2 вето по реальным одноклассникам) -->
+      <div id="profile-tab-secret" class="tab-panel hidden">
+        <div class="secret-intro">
+          <p>
+            <strong>Пул комфорта (⚓ Якоря):</strong> отметьте тех, с кем комфортно работать. Алгоритм гарантированно поставит вас в пару с одним из них, не склеивая закрытую компанию.
+          </p>
+          <p>
+            <strong>Тайное вето (🛡️ Вето):</strong> полностью скрыто от всех, включая учителя. Вы не окажетесь в одной команде с выбранным участником.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="secret-class-select">Класс / проект</label>
+          <select id="secret-class-select" class="select"></select>
+        </div>
+
+        <div id="secret-counters-bar" class="secret-counters hidden">
+          <span id="secret-anchor-counter" class="badge badge-green">⚓ Якоря: 0 / 4</span>
+          <span id="secret-veto-counter" class="badge badge-rose">🛡️ Вето: 0 / 2</span>
+        </div>
+
+        <div id="secret-classmates-list" class="secret-list"></div>
+
+        <div class="modal-footer-end">
+          <button id="btn-save-secret" class="btn btn-primary" type="button">Сохранить выбор</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: ЭКСПРЕСС-ТЕСТ (5 ВОПРОСОВ, ЗАКРЫВАЕМЫЙ) ==================== -->
+  <div id="modal-test" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3>Экспресс-анкета проектного стиля</h3>
+          <p class="muted mini-sub">5 коротких вопросов — можно закрыть и пройти позже</p>
+        </div>
+        <button class="modal-close" data-close="modal-test" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="progress-track">
+        <div id="test-progress-fill" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="test-questions-container" class="test-questions-list"></div>
+
+      <div class="modal-footer-split">
+        <button class="btn btn-ghost" data-close="modal-test" type="button">Пройти позже</button>
+        <button id="btn-submit-test" class="btn btn-primary" type="button">Сохранить результат</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: ПОДКЛЮЧЕНИЕ К ПРОЕКТУ (КОД + QR-СКАНЕР) ==================== -->
+  <div id="modal-join" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Подключиться к проекту</h3>
+        <button class="modal-close" data-close="modal-join" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-join-tab="code" type="button">⌨️ Ввести код</button>
+        <button class="tab-btn" data-join-tab="qr" type="button">📷 Сканировать QR</button>
+      </div>
+
+      <div id="join-tab-code" class="tab-panel">
+        <div class="form-group">
+          <label for="input-join-code">Код класса от учителя (6 символов)</label>
+          <input id="input-join-code" type="text" class="input input-code" placeholder="Например, K7M4P2" maxlength="10" autocomplete="off" />
+        </div>
+        <p class="muted mini-sub">
+          Попросите учителя открыть «Режим доски» или продиктовать код проекта.
+        </p>
+        <div class="modal-footer-end">
+          <button id="btn-confirm-join" class="btn btn-primary btn-block" type="button">Присоединиться</button>
+        </div>
+      </div>
+
+      <div id="join-tab-qr" class="tab-panel hidden">
+        <div class="qr-scanner-wrap">
+          <video id="qr-video" playsinline muted></video>
+          <canvas id="qr-scan-canvas" class="hidden"></canvas>
+          <div class="qr-scan-frame"></div>
+        </div>
+        <p id="qr-scanner-status" class="muted center-text">Наведите камеру на QR-код с доски учителя</p>
+        <div class="modal-footer-end">
+          <button id="btn-stop-qr" class="btn btn-ghost btn-block" type="button">Остановить камеру</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: СОЗДАНИЕ КЛАССА УЧИТЕЛЕМ ==================== -->
+  <div id="modal-create-class" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Создать новый класс / проект</h3>
+        <button class="modal-close" data-close="modal-create-class" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="input-teacher-name">Ваше имя / ФИО</label>
+        <input id="input-teacher-name" type="text" class="input" placeholder="Например, Елена Викторовна" maxlength="40" />
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="input-class-name">Название класса / проекта</label>
+          <input id="input-class-name" type="text" class="input" placeholder="Например, 10А — Эко-город" maxlength="45" />
+        </div>
+        <div class="form-group">
+          <label for="input-class-subject">Предмет</label>
+          <input id="input-class-subject" type="text" class="input" placeholder="Физика, История, ИТ…" maxlength="30" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="select-class-format">Формат ролей в игровом лобби</label>
+        <select id="select-class-format" class="select"></select>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="select-max-anchors">Лимит якорей (комфорт)</label>
+          <select id="select-max-anchors" class="select">
+            <option value="2">До 2 друзей</option>
+            <option value="3">До 3 друзей</option>
+            <option value="4" selected>До 4 друзей (рекомендуется)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="select-max-vetoes">Лимит тайных вето</label>
+          <select id="select-max-vetoes" class="select">
+            <option value="1">До 1 вето</option>
+            <option value="2" selected>До 2 вето</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer-end">
+        <button id="btn-submit-create-class" class="btn btn-primary btn-block" type="button">
+          Создать класс и получить QR-код
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: СТРЕСС-ТЕСТ АЛГОРИТМА (100 КЛАССОВ) ==================== -->
+  <div id="modal-stresstest" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3>🧪 Стресс-тест алгоритма (Граф + Лексимин)</h3>
+          <p class="muted mini-sub">
+            Моделирование 100 виртуальных классов по 24 ученика с дружескими четверками, замкнутыми циклами и вето
+          </p>
+        </div>
+        <button class="modal-close" data-close="modal-stresstest" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="stress-controls">
+        <button id="btn-run-stresstest" class="btn btn-primary" type="button">▶ Запустить 100 классов</button>
+        <span id="stress-progress-text" class="muted">Готово к запуску</span>
+      </div>
+
+      <div class="progress-track">
+        <div id="stress-progress-fill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="stress-results" class="stress-results hidden"></div>
+    </div>
+  </div>
+
+  <!-- Контейнер всплывающих уведомлений и конфетти -->
+  <div id="toast-container" class="toast-container"></div>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Внешние лёгкие библиотеки: QR-генератор (ISO 18004), QR-сканер, Firebase Compat SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Модули приложения -->
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/algorithm.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/student.js"></script>
+  <script src="js/teacher.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
