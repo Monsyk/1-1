@@ -6,7 +6,6 @@
  * - Приглушение отсутствующих и сборка/пересборка команд реальным алгоритмом Лексимин
  * - Чистый экран готовых команд с живыми ролями из лобби учеников
  * - «Закрыть проект» -> запуск пульс-опроса и просмотр сводки
- * - «Стресс-тест алгоритма» на 100 виртуальных классах
  */
 window.App = window.App || {};
 
@@ -69,11 +68,6 @@ window.App.Teacher = (function () {
       if (e.key === "Escape") closeBoardMode();
     });
 
-    // Стресс-тест алгоритма
-    document.getElementById("btn-open-stresstest").addEventListener("click", () => {
-      UI.openModal("modal-stresstest");
-    });
-    document.getElementById("btn-run-stresstest").addEventListener("click", runStressTest100);
   }
 
   function enter() {
@@ -183,8 +177,8 @@ window.App.Teacher = (function () {
     const className = document.getElementById("input-class-name").value.trim();
     const subject = document.getElementById("input-class-subject").value.trim() || "Проектная работа";
     const format = document.getElementById("select-class-format").value;
-    const maxAnchors = Number(document.getElementById("select-max-anchors").value || 4);
-    const maxVetoes = Number(document.getElementById("select-max-vetoes").value || 2);
+    const maxAnchors = 4;
+    const maxVetoes = 2;
 
     if (!className) {
       UI.toast("Введите название класса или проекта", "error");
@@ -269,7 +263,7 @@ window.App.Teacher = (function () {
     document.getElementById("room-format-badge").textContent = fmt.name;
     document.getElementById("room-title").textContent = cls.name;
     document.getElementById("room-teacher-meta").textContent =
-      `Преподаватель: ${cls.teacherName} · Якорей до ${cls.maxAnchors || 4} · Вето до ${cls.maxVetoes || 2}`;
+      `Преподаватель: ${cls.teacherName}`;
     document.getElementById("room-code-display").textContent = cls.code;
 
     const statusPill = document.getElementById("room-status-pill");
@@ -419,11 +413,17 @@ window.App.Teacher = (function () {
 
     await Storage.updateClass(currentCode, (cls) => {
       cls.status = "teams_ready";
-      cls.teams = result.teams.map((members, idx) => ({
+      cls.teams = result.teamDetails.map((td, idx) => ({
         id: `team_${idx + 1}`,
-        memberIds: members.map((m) => m.id)
+        memberIds: td.memberIds,
+        riskCard: td.riskCard,
+        icebreaker: td.icebreaker
       }));
-      cls.pastPairs = Array.from(new Set([...(cls.pastPairs || []), ...result.newPairs]));
+      // Храним историю пар последних 2 раундов, чтобы ротация работала естественно
+      const prevRounds = Array.isArray(cls.pastRounds) ? cls.pastRounds.slice(-1) : [];
+      prevRounds.push(result.newPairs);
+      cls.pastRounds = prevRounds;
+      cls.pastPairs = Array.from(new Set(prevRounds.flat()));
       cls.climateAlert = !!result.meta.outcastAlert;
       cls.roles = {};
       cls.confirmedRoles = {};
@@ -523,105 +523,6 @@ window.App.Teacher = (function () {
     } else {
       teamsEl.innerHTML = `<div style="opacity:0.8;font-size:1.15rem;">Команды ещё не собраны. Нажмите «Собрать команды» в панели учителя.</div>`;
     }
-  }
-
-  // ==================== СТРЕСС-ТЕСТ АЛГОРИТМА (100 ВИРТУАЛЬНЫХ КЛАССОВ) ====================
-
-  function runStressTest100() {
-    const btn = document.getElementById("btn-run-stresstest");
-    const statusText = document.getElementById("stress-progress-text");
-    const fill = document.getElementById("stress-progress-fill");
-    const resultsEl = document.getElementById("stress-results");
-
-    btn.disabled = true;
-    resultsEl.classList.add("hidden");
-
-    const totalRuns = 100;
-    let done = 0;
-    let totalBubbles = 0;
-    let totalHardVetoes = 0;
-    let totalOutcastCases = 0;
-    let outcastResolved = 0;
-    let totalTimeMs = 0;
-    const minTeamScores = [];
-    const avgTeamScores = [];
-
-    function runBatch() {
-      const batchEnd = Math.min(totalRuns, done + 10);
-      for (; done < batchEnd; done++) {
-        const { students, hasOutcastScenario } = Algo.generateSyntheticClass(24);
-        const res = Algo.formTeams(students, { teamSize: 4, restarts: 35, steps: 140 });
-        totalBubbles += res.meta.bubbles;
-        totalHardVetoes += res.meta.hardVetoes;
-        totalTimeMs += res.meta.durationMs;
-
-        if (hasOutcastScenario) {
-          totalOutcastCases++;
-          if (res.teams.length > 0 && res.meta.hardVetoes === 0) outcastResolved++;
-        }
-
-        const vec = res.meta.leximinVector;
-        if (vec.length) {
-          minTeamScores.push(vec[0]);
-          avgTeamScores.push(vec.reduce((a, b) => a + b, 0) / vec.length);
-        }
-      }
-
-      const pct = Math.round((done / totalRuns) * 100);
-      fill.style.width = `${pct}%`;
-      statusText.textContent = `Проверено классов: ${done} / ${totalRuns}`;
-
-      if (done < totalRuns) {
-        setTimeout(runBatch, 16);
-      } else {
-        btn.disabled = false;
-        statusText.textContent = "Стресс-тест завершён (100 классов по 24 ученика)";
-
-        const bubbleRate = ((totalBubbles / (totalRuns * 6)) * 100).toFixed(1);
-        const vetoRate = ((totalHardVetoes / (totalRuns * 6)) * 100).toFixed(1);
-        const avgTime = (totalTimeMs / totalRuns).toFixed(1);
-        const meanMin = (minTeamScores.reduce((a, b) => a + b, 0) / minTeamScores.length).toFixed(0);
-        const meanAvg = (avgTeamScores.reduce((a, b) => a + b, 0) / avgTeamScores.length).toFixed(0);
-
-        resultsEl.classList.remove("hidden");
-        resultsEl.innerHTML = `
-          <div class="stress-metrics-grid">
-            <div class="metric-tile">
-              <div class="metric-value ${totalBubbles === 0 ? "good" : ""}">${bubbleRate}%</div>
-              <div class="metric-label">Дружеских «пузырей»</div>
-            </div>
-            <div class="metric-tile">
-              <div class="metric-value ${totalHardVetoes === 0 ? "good" : ""}">${vetoRate}%</div>
-              <div class="metric-label">Нарушений тайного вето</div>
-            </div>
-            <div class="metric-tile">
-              <div class="metric-value good">${totalOutcastCases ? Math.round((outcastResolved / totalOutcastCases) * 100) : 100}%</div>
-              <div class="metric-label">Разрешено «тупиков изгоя» (${outcastResolved}/${totalOutcastCases})</div>
-            </div>
-            <div class="metric-tile">
-              <div class="metric-value">${avgTime} мс</div>
-              <div class="metric-label">Среднее время расчёта</div>
-            </div>
-          </div>
-
-          <div class="stress-bars">
-            <div style="font-weight:900;margin-bottom:10px;">Качество команд по критерию Лексимин (максимум ~144 балла)</div>
-            <div class="stress-bar-row">
-              <span style="width:140px;">Худшая команда</span>
-              <div class="stress-bar-track"><div class="stress-bar-fill" style="width:${Math.min(100, Math.max(10, Math.round((meanMin / 144) * 100)))}%"></div></div>
-              <span>${meanMin} б.</span>
-            </div>
-            <div class="stress-bar-row">
-              <span style="width:140px;">Средняя команда</span>
-              <div class="stress-bar-track"><div class="stress-bar-fill" style="width:${Math.min(100, Math.max(10, Math.round((meanAvg / 144) * 100)))}%"></div></div>
-              <span>${meanAvg} б.</span>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    runBatch();
   }
 
   return {

@@ -173,7 +173,6 @@
           <span id="sync-status-teacher" class="sync-dot" title="Статус синхронизации"></span>
         </div>
         <div class="topbar-right">
-          <button id="btn-open-stresstest" class="btn btn-secondary btn-sm" type="button">🧪 Стресс-тест</button>
           <button id="btn-teacher-switch-role" class="btn btn-ghost btn-sm" type="button">Сменить роль</button>
         </div>
       </header>
@@ -266,9 +265,11 @@
                 <label class="inline-label">
                   Размер команды:
                   <select id="select-team-size" class="select select-sm">
-                    <option value="4" selected>4 человека (стандарт 2+2)</option>
+                    <option value="2">2 человека</option>
                     <option value="3">3 человека</option>
+                    <option value="4" selected>4 человека</option>
                     <option value="5">5 человек</option>
+                    <option value="6">6 человек</option>
                   </select>
                 </label>
               </div>
@@ -521,55 +522,11 @@
         <select id="select-class-format" class="select"></select>
       </div>
 
-      <div class="form-row-2">
-        <div class="form-group">
-          <label for="select-max-anchors">Лимит якорей (комфорт)</label>
-          <select id="select-max-anchors" class="select">
-            <option value="2">До 2 друзей</option>
-            <option value="3">До 3 друзей</option>
-            <option value="4" selected>До 4 друзей (рекомендуется)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="select-max-vetoes">Лимит тайных вето</label>
-          <select id="select-max-vetoes" class="select">
-            <option value="1">До 1 вето</option>
-            <option value="2" selected>До 2 вето</option>
-          </select>
-        </div>
-      </div>
-
       <div class="modal-footer-end">
         <button id="btn-submit-create-class" class="btn btn-primary btn-block" type="button">
           Создать класс и получить QR-код
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== МОДАЛКА: СТРЕСС-ТЕСТ АЛГОРИТМА (100 КЛАССОВ) ==================== -->
-  <div id="modal-stresstest" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-lg">
-      <div class="modal-head">
-        <div>
-          <h3>🧪 Стресс-тест алгоритма (Граф + Лексимин)</h3>
-          <p class="muted mini-sub">
-            Моделирование 100 виртуальных классов по 24 ученика с дружескими четверками, замкнутыми циклами и вето
-          </p>
-        </div>
-        <button class="modal-close" data-close="modal-stresstest" type="button" aria-label="Закрыть">✕</button>
-      </div>
-
-      <div class="stress-controls">
-        <button id="btn-run-stresstest" class="btn btn-primary" type="button">▶ Запустить 100 классов</button>
-        <span id="stress-progress-text" class="muted">Готово к запуску</span>
-      </div>
-
-      <div class="progress-track">
-        <div id="stress-progress-fill" class="progress-fill" style="width: 0%"></div>
-      </div>
-
-      <div id="stress-results" class="stress-results hidden"></div>
     </div>
   </div>
 

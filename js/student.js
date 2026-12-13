@@ -844,7 +844,15 @@ window.App.Student = (function () {
   }
 
   function renderLobby(cls, myTeam) {
-    startLobbyTimer();
+    if (cls.status !== "closed") {
+      startLobbyTimer();
+    } else {
+      if (lobbyTimerInterval) {
+        clearInterval(lobbyTimerInterval);
+        lobbyTimerInterval = null;
+      }
+      document.getElementById("lobby-timer-pill").textContent = "Проект завершён";
+    }
     const p = Storage.getStudentProfile();
     const fmt = window.App.FORMATS[cls.format] || window.App.FORMATS.presentation;
     const myRecord = cls.students[p.id] || {};
@@ -880,15 +888,20 @@ window.App.Student = (function () {
       `;
     }).join("");
 
-    // Карта рисков: проверяем, хватает ли организатора или практика
-    const presentStyles = new Set(members.map((m) => m.style).filter(Boolean));
+    // Карта рисков + 30-секундный микро-ледокол из математического ядра
     const riskBox = document.getElementById("lobby-risk-map");
-    if (presentStyles.size > 0 && !presentStyles.has("SJ")) {
+    const riskCard = myTeam.riskCard || (window.App.Algorithm ? window.App.Algorithm.buildTeamRiskCard(members) : null);
+    if (riskCard) {
       riskBox.classList.remove("hidden");
-      riskBox.textContent = "⚠️ Карта рисков: в команде нет Организатора (SJ) — заранее выберите, кто напомнит о сроках за день до сдачи.";
-    } else if (presentStyles.size > 0 && !presentStyles.has("SP")) {
-      riskBox.classList.remove("hidden");
-      riskBox.textContent = "⚠️ Карта рисков: много идей, но нет Практика (SP) — договоритесь, кто соберёт финальные материалы руками.";
+      riskBox.className = `risk-map risk-${riskCard.level || "warn"}`;
+      const icon = riskCard.level === "balanced" ? "✅" : riskCard.level === "info" ? "💡" : "⚠️";
+      const iceHtml = myTeam.icebreaker
+        ? `<div class="icebreaker-line">🧊 <strong>Старт за 30 секунд:</strong> ${UI.escapeHtml(myTeam.icebreaker)}</div>`
+        : "";
+      riskBox.innerHTML = `
+        <div><strong>${icon} ${UI.escapeHtml(riskCard.badge)}:</strong> ${UI.escapeHtml(riskCard.action)}</div>
+        ${iceHtml}
+      `;
     } else {
       riskBox.classList.add("hidden");
     }
